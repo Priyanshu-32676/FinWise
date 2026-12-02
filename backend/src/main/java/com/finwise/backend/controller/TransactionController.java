@@ -1,3 +1,4 @@
+
 package com.finwise.backend.controller;
 
 import java.util.List;
@@ -6,6 +7,7 @@ import jakarta.validation.Valid;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import com.finwise.backend.dto.TransactionRequest;
@@ -53,10 +55,14 @@ public class TransactionController {
     // CREATE
     @PostMapping
     public ResponseEntity<TransactionResponse> createTransaction(
-            @Valid @RequestBody TransactionRequest request) {
+            @Valid @RequestBody TransactionRequest request,
+            Authentication authentication) {
+
+        String email = authentication.getName();
 
         Transaction transaction = toEntity(request);
-        Transaction created = transactionService.createTransaction(transaction);
+        Transaction created =
+                transactionService.createTransaction(email, transaction);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(toResponse(created));
@@ -64,10 +70,13 @@ public class TransactionController {
 
     // GET ALL
     @GetMapping
-    public ResponseEntity<List<TransactionResponse>> getAllTransactions() {
+    public ResponseEntity<List<TransactionResponse>> getAllTransactions(
+            Authentication authentication) {
+
+        String email = authentication.getName();
 
         List<TransactionResponse> transactions =
-                transactionService.getAllTransactions()
+                transactionService.getAllTransactions(email)
                         .stream()
                         .map(this::toResponse)
                         .toList();
@@ -78,9 +87,13 @@ public class TransactionController {
     // GET BY ID
     @GetMapping("/{id}")
     public ResponseEntity<TransactionResponse> getTransactionById(
-            @PathVariable Long id) {
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        Transaction transaction = transactionService.getTransactionById(id);
+        String email = authentication.getName();
+
+        Transaction transaction =
+                transactionService.getTransactionById(email, id);
 
         return ResponseEntity.ok(toResponse(transaction));
     }
@@ -89,19 +102,26 @@ public class TransactionController {
     @PutMapping("/{id}")
     public ResponseEntity<TransactionResponse> updateTransaction(
             @PathVariable Long id,
-            @Valid @RequestBody TransactionRequest request) {
+            @Valid @RequestBody TransactionRequest request,
+            Authentication authentication) {
+
+        String email = authentication.getName();
 
         Transaction updated = transactionService.updateTransaction(
-                id, toEntity(request));
+                email, id, toEntity(request));
 
         return ResponseEntity.ok(toResponse(updated));
     }
 
     // DELETE
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> deleteTransaction(@PathVariable Long id) {
+    public ResponseEntity<Void> deleteTransaction(
+            @PathVariable Long id,
+            Authentication authentication) {
 
-        transactionService.deleteTransaction(id);
+        String email = authentication.getName();
+
+        transactionService.deleteTransaction(email, id);
 
         return ResponseEntity.noContent().build();
     }

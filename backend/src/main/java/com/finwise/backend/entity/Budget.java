@@ -2,9 +2,12 @@
 package com.finwise.backend.entity;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 import java.math.BigDecimal;
@@ -26,10 +29,15 @@ public class Budget {
 
     private LocalDate month;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     public Budget() {
     }
 
-    public Budget(String category, BigDecimal limitAmount, BigDecimal spentAmount, LocalDate month) {
+    public Budget(String category, BigDecimal limitAmount,
+                  BigDecimal spentAmount, LocalDate month) {
         this.category = category;
         this.limitAmount = limitAmount;
         this.spentAmount = spentAmount;
@@ -70,5 +78,13 @@ public class Budget {
 
     public void setMonth(LocalDate month) {
         this.month = month;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }

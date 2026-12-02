@@ -5,9 +5,12 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -30,11 +33,15 @@ public class Transaction {
 
     private String description;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
     public Transaction() {
     }
 
     public Transaction(Long id, String merchant, BigDecimal amount, String category,
-                     String transactionType, LocalDate transactionDate, String description) {
+                       String transactionType, LocalDate transactionDate, String description) {
         this.id = id;
         this.merchant = merchant;
         this.amount = amount;
@@ -98,5 +105,13 @@ public class Transaction {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 }
