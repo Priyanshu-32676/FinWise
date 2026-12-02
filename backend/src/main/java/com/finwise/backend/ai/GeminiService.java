@@ -1,3 +1,4 @@
+
 package com.finwise.backend.ai;
 
 import java.util.List;
@@ -36,7 +37,17 @@ public class GeminiService {
         """;
 
     public GeminiService() {
-        this.client = new Client();
+        String apiKey = System.getenv("GEMINI_API_KEY");
+
+        if (apiKey == null || apiKey.isBlank()) {
+            throw new IllegalStateException(
+                    "GEMINI_API_KEY environment variable is missing."
+            );
+        }
+
+        this.client = Client.builder()
+                .apiKey(apiKey)
+                .build();
     }
 
     public String generateResponse(
